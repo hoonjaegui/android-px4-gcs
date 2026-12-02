@@ -214,7 +214,7 @@ python3 tools/mavlink_udp_tcp_bridge.py          # PX4 UDP 14540 <-> TCP 5760
 
 ### 멀티모듈 전환 (브랜치 `phase2-arch`, `phase2-week2`에서 분기 — 끝나면 phase2-week2에 머지)
 
-> **현재: 14단계 완료, 사용자 리뷰 대기.** 다른 컴퓨터에서 리뷰 → [`docs/review/phase2-arch-review.md`](docs/review/phase2-arch-review.md) (리뷰 순서·결정할 것·시작 방법). 리뷰 후 phase2-week2 머지 → C++ 1단계
+> **현재: 14단계 완료, 사용자 리뷰 중 (1~5단계 승인, 2026-12-02).** 리뷰 진행·결정·모아서 반영할 수정 목록 → [`docs/review/phase2-arch-review.md`](docs/review/phase2-arch-review.md). 리뷰 끝나면 수정 한 커밋 → phase2-week2 머지 → C++ 1단계
 
 계획 14단계(결정 `docs/decisions/0001-…`): 1 build-logic → 2 패키지명 → 3 core:model → 4 core:common → 5 core:domain(UseCase 전부) → 6 core:testing → 7 data:mission → 8 data:drone → 9 designsystem → 10 core:navigation + Navigation 3 → 11 feature api/impl → 12 app 정리 → 13 Konsist 규칙 테스트 + 문서 → 14 실기기 회귀. **단계마다 커밋 → 사용자 리뷰 승인 → 다음 단계.** C++ 1~5단계도 이번 주 안에 진행(사용자 결정)
 
