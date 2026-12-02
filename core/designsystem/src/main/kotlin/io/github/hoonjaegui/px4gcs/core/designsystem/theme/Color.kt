@@ -17,6 +17,9 @@ val Pink40 = Color(0xFF7D5260)
  * 지도(MapLibre)처럼 Compose Color를 못 쓰는 곳은 [hex]를 쓴다.
  */
 object StatusColors {
+    /** 정상·성공 (연결됨, 명령 수락, 기체 저장 확인). */
+    val Ok = Color(0xFF2E7D32)
+
     /** 장애·위험 (연결 끊김, 저전압, 거부). */
     val Danger = Color(0xFFC62828)
 

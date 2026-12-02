@@ -53,9 +53,11 @@
 | feature끼리는 api(NavKey)만 안다, 다른 feature의 impl은 import 금지 | Konsist |
 | MAVSDK(`io.mavsdk`)는 `:core:data:drone`만 | 모듈 의존성 + Konsist |
 | domain·model은 Android를 모른다 | JVM 모듈(컴파일) + Konsist |
-| 시간은 `Clock`, Dispatcher는 주입 | 리뷰 (`SystemClock`, `Dispatchers.IO` 직접 사용 금지) |
+| 시간은 `Clock`, Dispatcher는 주입 (`SystemClock`은 `AndroidClock`만, `Dispatchers`는 `DispatchersModule`·`MainDispatcherRule`만) | Konsist (2026-12-02 추가) |
+| 모듈 밖으로 공개할 것만 공개: data 구현·feature impl 내부는 `internal` (feature impl은 `xxxEntry()`만 public) | `internal` (컴파일) |
+| GCS에서 TERMINATE·DISARM을 기체에 설정할 수 없다 | 타입 (`ConfigurableLinkLossAction`에 없음 → 컴파일 에러) |
 
-Konsist 규칙 7개는 각각 위반 파일을 넣었을 때 실패하는 것을 확인했다(2026-11-20). `:konsist:test`는 프로젝트의 모든 `.kt`를 입력으로 선언해야 다른 모듈 변경 시 다시 실행된다(`konsist/build.gradle.kts`).
+Konsist 규칙 9개는 각각 위반 파일을 넣었을 때 실패하는 것을 확인했다(7개 2026-11-20, Clock·Dispatcher 2개 2026-12-02). `:konsist:test`는 프로젝트의 모든 `.kt`를 입력으로 선언해야 다른 모듈 변경 시 다시 실행된다(`konsist/build.gradle.kts`).
 
 ## 3. 흐름
 
@@ -69,7 +71,7 @@ Konsist 규칙 7개는 각각 위반 파일을 넣었을 때 실패하는 것을
 
 ## 4. 테스트
 
-`./gradlew test` — 2026-11-20 기준 79 + Konsist 7 = 86개.
+`./gradlew test` — 2026-12-02 기준 79 + Konsist 9 = 88개.
 
 | 모듈 | 개수 | 내용 |
 |---|---|---|
@@ -79,6 +81,6 @@ Konsist 규칙 7개는 각각 위반 파일을 넣었을 때 실패하는 것을
 | core:data:mission | 1 | InMemory 저장 |
 | core:navigation | 5 | Navigator (탭·뒤로 가기) |
 | feature:mission:impl | 8 | ViewModel (입력 해석, 거부 표시, UseCase 연결) |
-| konsist | 7 | 아키텍처 규칙 |
+| konsist | 9 | 아키텍처 규칙 |
 
 빈 곳: `DefaultDroneRepository`(MAVSDK `System`이 구체 클래스라 Fake 불가), `DashboardViewModel`, Compose UI.

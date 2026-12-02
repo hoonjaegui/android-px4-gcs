@@ -13,7 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class LinkLossOutlookTest {
+class LinkLossOutlookPolicyTest {
 
     private val lostAt = Timestamp(elapsedMs = 10_000L, epochMs = 0L)
     private val lost = DroneState(connection = ConnectionStatus.LOST, connectionLostAt = lostAt, armed = true)

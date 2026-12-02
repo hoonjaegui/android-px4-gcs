@@ -46,7 +46,7 @@ import io.github.hoonjaegui.px4gcs.core.model.mission.WaypointProblem
 import java.util.Locale
 
 @Composable
-fun MissionPlannerRoute(
+internal fun MissionPlannerRoute(
     modifier: Modifier = Modifier,
     viewModel: MissionPlannerViewModel = hiltViewModel(),
 ) {
@@ -64,7 +64,7 @@ fun MissionPlannerRoute(
     )
 }
 
-class MissionPlannerActions(
+internal class MissionPlannerActions(
     val onAdd: (latitudeDeg: Double, longitudeDeg: Double) -> Unit,
     val onRemove: (index: Int) -> Unit,
     val onMove: (from: Int, to: Int) -> Unit,
@@ -74,7 +74,7 @@ class MissionPlannerActions(
 
 /** 위: 지도(탭 = Waypoint 추가). 아래: 거부 사유, plan 문제, Waypoint 목록. */
 @Composable
-fun MissionPlannerScreen(
+internal fun MissionPlannerScreen(
     uiState: MissionPlannerUiState,
     actions: MissionPlannerActions,
     modifier: Modifier = Modifier,

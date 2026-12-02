@@ -7,8 +7,11 @@ import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.Test
 
 /**
- * docs/decisions/0001의 규칙. 모듈 의존성(컴파일러)으로 막지 못하는 것만 여기서 검사한다.
- * 예: Repository interface는 :core:domain에 있어서 feature가 의존할 수는 있지만, ViewModel이 직접 받으면 안 된다.
+ * docs/decisions/0001의 규칙.
+ * - 컴파일러로 막을 수 없는 규칙: 예) Repository interface는 :core:domain에 있어서 feature가 import할 수 있지만,
+ *   ViewModel이 직접 받으면 안 된다. 이런 건 이 테스트만 지킨다.
+ * - 컴파일러도 막는 규칙(feature → data, MAVSDK, domain·model의 Android): 모듈 의존성이 지금은 막지만,
+ *   build 파일에 의존성 한 줄이 추가되면 그 방어가 사라진다. 그때를 위한 이중 방어다.
  */
 class ArchitectureRulesTest {
 
@@ -74,6 +77,26 @@ class ArchitectureRulesTest {
         productionFiles
             .filter { it.path.contains("/core/domain/") || it.path.contains("/core/model/") }
             .assertFalse { file -> file.imports.any { it.name.startsWith("android") } }
+    }
+
+    @Test
+    fun `only AndroidClock reads the Android system clock`() {
+        // 시간은 Clock으로 주입받는다 → 테스트에서 TestClock으로 바꿀 수 있다.
+        productionFiles
+            .filterNot { it.path.endsWith("/app/src/main/java/io/github/hoonjaegui/px4gcs/di/AppModule.kt") }
+            .assertFalse { file -> file.imports.any { it.name == "android.os.SystemClock" } }
+    }
+
+    @Test
+    fun `dispatchers are injected, not used directly`() {
+        // Dispatchers.IO 등은 @Dispatcher로 주입받는다 → 테스트에서 TestDispatcher로 바꿀 수 있다.
+        val allowed = listOf(
+            "/core/common/src/main/kotlin/io/github/hoonjaegui/px4gcs/core/common/di/DispatchersModule.kt", // 제공하는 곳
+            "/core/testing/src/main/kotlin/io/github/hoonjaegui/px4gcs/core/testing/MainDispatcherRule.kt", // 테스트용 Main 교체
+        )
+        productionFiles
+            .filterNot { file -> allowed.any { file.path.endsWith(it) } }
+            .assertFalse { file -> file.imports.any { it.name == "kotlinx.coroutines.Dispatchers" } }
     }
 
     private companion object {

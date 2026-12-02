@@ -1,6 +1,5 @@
 package io.github.hoonjaegui.px4gcs.feature.dashboard.impl
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,7 +35,7 @@ import io.github.hoonjaegui.px4gcs.core.model.drone.DroneCommand
 import io.github.hoonjaegui.px4gcs.core.model.drone.DroneState
 import io.github.hoonjaegui.px4gcs.core.model.drone.FlightMode
 import io.github.hoonjaegui.px4gcs.core.model.drone.DroneWarningState
-import io.github.hoonjaegui.px4gcs.core.model.drone.LinkLossAction
+import io.github.hoonjaegui.px4gcs.core.model.drone.ConfigurableLinkLossAction
 import io.github.hoonjaegui.px4gcs.core.model.drone.LinkLossOutlook
 import io.github.hoonjaegui.px4gcs.core.model.drone.LinkLossPolicy
 import io.github.hoonjaegui.px4gcs.core.model.drone.MessageSeverity
@@ -47,10 +45,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Ok = Color(0xFF2E7D32)
-
 @Composable
-fun DashboardRoute(
+internal fun DashboardRoute(
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
@@ -59,10 +55,10 @@ fun DashboardRoute(
 }
 
 @Composable
-fun DashboardScreen(
+internal fun DashboardScreen(
     uiState: DashboardUiState,
     onCommand: (DroneCommand) -> Unit,
-    onLinkLossActionSelected: (LinkLossAction) -> Unit,
+    onLinkLossActionSelected: (ConfigurableLinkLossAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = uiState.drone
@@ -104,7 +100,7 @@ fun DashboardScreen(
             },
             valueColor = when (state.connection) {
                 ConnectionStatus.SEARCHING -> StatusColors.Stale
-                ConnectionStatus.CONNECTED -> Ok
+                ConnectionStatus.CONNECTED -> StatusColors.Ok
                 ConnectionStatus.LOST -> StatusColors.Danger
             },
         )
@@ -191,7 +187,7 @@ private fun LinkLossSettingSection(
     policy: LinkLossPolicy?,
     setting: LinkLossSettingState,
     enabled: Boolean,
-    onSelect: (LinkLossAction) -> Unit,
+    onSelect: (ConfigurableLinkLossAction) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Link loss failsafe", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -201,12 +197,12 @@ private fun LinkLossSettingSection(
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val running = setting.state == CommandState.Running
-            LinkLossAction.selectable.forEach { action ->
-                val selected = policy?.action == action
+            ConfigurableLinkLossAction.entries.forEach { option ->
+                val selected = policy?.action == option.action
                 if (selected) {
-                    Button(onClick = {}, enabled = enabled) { Text(action.name) }
+                    Button(onClick = {}, enabled = enabled) { Text(option.name) }
                 } else {
-                    OutlinedButton(onClick = { onSelect(action) }, enabled = enabled && !running) { Text(action.name) }
+                    OutlinedButton(onClick = { onSelect(option) }, enabled = enabled && !running) { Text(option.name) }
                 }
             }
         }
@@ -216,7 +212,7 @@ private fun LinkLossSettingSection(
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 Text("Writing ${setting.requested?.name} to vehicle...", style = MaterialTheme.typography.labelMedium)
             }
-            CommandState.Success -> Text("Saved on vehicle (verified by read-back)", color = Ok, style = MaterialTheme.typography.labelMedium)
+            CommandState.Success -> Text("Saved on vehicle (verified by read-back)", color = StatusColors.Ok, style = MaterialTheme.typography.labelMedium)
             is CommandState.Failed -> Column {
                 Text("Failed to set ${setting.requested?.name}: ${s.reason.headline()}", color = StatusColors.Danger, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                 Text(s.detail, style = MaterialTheme.typography.labelSmall, color = StatusColors.Stale)
@@ -280,7 +276,7 @@ private fun CommandRow(
         when (state) {
             CommandState.Idle -> Unit
             CommandState.Running -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            CommandState.Success -> Text("ACCEPTED", color = Ok)
+            CommandState.Success -> Text("ACCEPTED", color = StatusColors.Ok)
             is CommandState.Failed -> Column {
                 Text(state.reason.headline(), color = StatusColors.Danger, fontWeight = FontWeight.Bold)
                 state.vehicleMessage?.let { Text("PX4: $it", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) }

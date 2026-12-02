@@ -6,7 +6,7 @@ import io.github.hoonjaegui.px4gcs.core.model.drone.CommandResult
 import io.github.hoonjaegui.px4gcs.core.model.drone.DroneCommand
 import io.github.hoonjaegui.px4gcs.core.model.drone.DroneState
 import io.github.hoonjaegui.px4gcs.core.model.drone.DroneWarningState
-import io.github.hoonjaegui.px4gcs.core.model.drone.LinkLossAction
+import io.github.hoonjaegui.px4gcs.core.model.drone.ConfigurableLinkLossAction
 import io.github.hoonjaegui.px4gcs.core.domain.drone.ExecuteDroneCommandUseCase
 import io.github.hoonjaegui.px4gcs.core.domain.drone.ObserveDroneStatusUseCase
 import io.github.hoonjaegui.px4gcs.core.domain.drone.SetLinkLossActionUseCase
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class DashboardUiState(
+internal data class DashboardUiState(
     val drone: DroneState = DroneState(),
     val warnings: DroneWarningState = DroneWarningState(),
     val commandStates: Map<DroneCommand, CommandState> = emptyMap(),
@@ -30,14 +30,14 @@ data class DashboardUiState(
     val nowElapsedMs: Long = 0L,
 )
 
-data class LinkLossSettingState(
+internal data class LinkLossSettingState(
     /** 지금 쓰고 있거나 마지막으로 쓰려 했던 값. */
-    val requested: LinkLossAction? = null,
+    val requested: ConfigurableLinkLossAction? = null,
     val state: CommandState = CommandState.Idle,
 )
 
 @HiltViewModel
-class DashboardViewModel @Inject constructor(
+internal class DashboardViewModel @Inject constructor(
     observeDroneStatus: ObserveDroneStatusUseCase,
     private val executeDroneCommand: ExecuteDroneCommandUseCase,
     private val setLinkLossAction: SetLinkLossActionUseCase,
@@ -65,7 +65,7 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    fun onLinkLossActionSelected(action: LinkLossAction) {
+    fun onLinkLossActionSelected(action: ConfigurableLinkLossAction) {
         if (linkLossSetting.value.state == CommandState.Running) return
         linkLossSetting.value = LinkLossSettingState(action, CommandState.Running)
         viewModelScope.launch {

@@ -25,15 +25,21 @@ enum class LinkLossAction(
     DISABLED(0), HOLD(1), RETURN(2), LAND(3), TERMINATE(5), DISARM(6), UNKNOWN(null);
 
     companion object {
-        /**
-         * GCS에서 고를 수 있게 할 값. TERMINATE(모터 즉시 정지 → 추락)와 DISARM(공중에서 무장해제)은
-         * 사고로 직결되므로 버튼 하나로 바꾸지 못하게 뺀다.
-         */
-        val selectable: List<LinkLossAction> = listOf(DISABLED, HOLD, RETURN, LAND)
-
         /** PX4 commander_params.yaml의 NAV_DLL_ACT 값. */
         fun fromNavDllAct(value: Int): LinkLossAction = entries.firstOrNull { it.navDllAct == value } ?: UNKNOWN
     }
+}
+
+/**
+ * GCS에서 기체에 설정할 수 있는 통신 두절 행동.
+ * TERMINATE(모터 즉시 정지 → 추락)와 DISARM(공중에서 무장해제)은 사고로 직결되므로 **일부러 없다** —
+ * 그 값을 넘기는 코드는 컴파일되지 않는다. (기체에서 읽은 값은 [LinkLossAction]으로 무엇이든 표현한다.)
+ */
+enum class ConfigurableLinkLossAction(val action: LinkLossAction) {
+    DISABLED(LinkLossAction.DISABLED),
+    HOLD(LinkLossAction.HOLD),
+    RETURN(LinkLossAction.RETURN),
+    LAND(LinkLossAction.LAND),
 }
 
 /** 연결이 끊긴 지금, 기체가 무엇을 하고 있을 것으로 예상되는가. */

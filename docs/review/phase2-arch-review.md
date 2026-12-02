@@ -70,16 +70,16 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 ## 리뷰 후 할 일
 
-1. 리뷰 코멘트 반영 (한 커밋으로 모아서)
-   - [ ] `LinkLossOutlookTest.kt` → `LinkLossOutlookPolicyTest.kt` (3단계, 클래스명과 맞춤)
-   - [ ] `core/common/build.gradle.kts` coroutines-core `implementation` → `api` (4단계, 공개 타입이 coroutines 타입)
-   - [ ] 링크 두절 설정의 잘못된 값이 크래시로 이어지지 않게 (5단계 결정 2 보완). 추천: GCS에서 설정 가능한 값만 담은 타입으로 UseCase 인자를 제한해 컴파일 단계에서 차단 — 방식은 수정 때 확정
-   - [ ] `InMemoryMissionPlanRepository` `public` → `internal` (7단계, data:drone과 맞춤 — 컴파일러가 외부 참조 차단)
-   - [ ] Dashboard `private val Ok` → `StatusColors.Ok` (9단계, 상태 색 일관성)
-   - [ ] `DashboardScreen.kt` 미사용 import `background`, `RoundedCornerShape` 제거 (9단계)
-   - [ ] feature impl 내부(Route, Screen, ViewModel, UiState, MissionMap 등) `public` → `internal`, `xxxEntry()`만 공개 (11단계). `@HiltViewModel internal` 빌드·실기기 확인
-   - [ ] 템플릿 `app/src/androidTest/.../ExampleInstrumentedTest.kt` 삭제, androidTest 의존성은 유지 (12단계)
-   - [ ] `ArchitectureRulesTest` 클래스 주석 수정 — 규칙 4·6·7은 컴파일러와 이중 방어 (13단계)
-   - [ ] Konsist 규칙 추가: `SystemClock`은 `AndroidClock`만, `Dispatchers.*`는 `DispatchersModule`·`MainDispatcherRule`만 import — 위반 주입 실험 포함 (13단계)
+1. 리뷰 코멘트 반영 (한 커밋으로 모아서) — 완료 2026-12-02, 빌드·테스트 88개·Konsist 위반 주입 확인. **실기기 확인 남음**(링크 두절 설정 쓰기·다시 읽기, Hilt internal ViewModel, Telemetry Stale·Low Battery)
+   - [x] `LinkLossOutlookTest.kt` → `LinkLossOutlookPolicyTest.kt` (3단계, 클래스명과 맞춤)
+   - [x] `core/common/build.gradle.kts` coroutines-core `implementation` → `api` (4단계, 공개 타입이 coroutines 타입)
+   - [x] 링크 두절 설정의 잘못된 값이 크래시로 이어지지 않게 (5단계 결정 2 보완). 추천: GCS에서 설정 가능한 값만 담은 타입으로 UseCase 인자를 제한해 컴파일 단계에서 차단 — → `ConfigurableLinkLossAction`(DISABLED/HOLD/RETURN/LAND) 타입, `require` 삭제
+   - [x] `InMemoryMissionPlanRepository` `public` → `internal` (7단계, data:drone과 맞춤 — 컴파일러가 외부 참조 차단)
+   - [x] Dashboard `private val Ok` → `StatusColors.Ok` (9단계, 상태 색 일관성)
+   - [x] `DashboardScreen.kt` 미사용 import `background`, `RoundedCornerShape` 제거 (9단계)
+   - [x] feature impl 내부(Route, Screen, ViewModel, UiState, MissionMap 등) `public` → `internal`, `xxxEntry()`만 공개 (11단계). `@HiltViewModel internal` 빌드·실기기 확인
+   - [x] 템플릿 `app/src/androidTest/.../ExampleInstrumentedTest.kt` 삭제, androidTest 의존성은 유지 (12단계)
+   - [x] `ArchitectureRulesTest` 클래스 주석 수정 — 규칙 4·6·7은 컴파일러와 이중 방어 (13단계)
+   - [x] Konsist 규칙 추가: `SystemClock`은 `AndroidClock`만, `Dispatchers.*`는 `DispatchersModule`·`MainDispatcherRule`만 import — 위반 주입 실험 포함 (13단계)
 2. `phase2-arch` → `phase2-week2` 머지, 푸시
 3. C++ 1단계: class / 생성자·소멸자 / 객체 수명 (`tools/cpp-link-monitor/learn/week2/`, 사용자가 직접 작성)

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** 앱 프로세스가 살아 있는 동안만 유지한다. 파일/DB 저장은 필요해지면 이 클래스만 바꾼다. */
 @Singleton
-class InMemoryMissionPlanRepository @Inject constructor() : MissionPlanRepository {
+internal class InMemoryMissionPlanRepository @Inject constructor() : MissionPlanRepository {
     private val _plan = MutableStateFlow(MissionPlan())
     override val plan: StateFlow<MissionPlan> = _plan.asStateFlow()
 

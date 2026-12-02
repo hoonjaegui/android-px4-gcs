@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-data class MissionPlannerUiState(
+internal data class MissionPlannerUiState(
     val plan: MissionPlan = MissionPlan(),
     /** 현재 plan 전체의 문제. 비어 있으면 유효. */
     val errors: List<MissionValidationError> = listOf(MissionValidationError.Empty),
@@ -35,7 +35,7 @@ data class MissionPlannerUiState(
 }
 
 /** 편집 요청을 plan에 반영하지 않은 이유. */
-sealed interface EditRejection {
+internal sealed interface EditRejection {
     /** 숫자로 읽을 수 없는 입력 (예: 고도 칸에 "abc"). 화면 입력 문제라 ViewModel이 판정한다. */
     data class NotANumber(val input: String) : EditRejection
 
@@ -47,7 +47,7 @@ sealed interface EditRejection {
  * 편집 규칙은 전부 UseCase에 있다. ViewModel은 입력(문자열) 해석과 화면 상태(거부 사유 표시)만 맡는다.
  */
 @HiltViewModel
-class MissionPlannerViewModel @Inject constructor(
+internal class MissionPlannerViewModel @Inject constructor(
     observeMissionPlan: ObserveMissionPlanUseCase,
     observeVehiclePosition: ObserveVehiclePositionUseCase,
     private val addWaypoint: AddWaypointUseCase,

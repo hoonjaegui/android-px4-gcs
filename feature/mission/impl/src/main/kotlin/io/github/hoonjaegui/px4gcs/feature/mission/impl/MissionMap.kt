@@ -55,7 +55,7 @@ import org.maplibre.geojson.Point
  * 데이터가 바뀌면 source만 교체한다 — 마커 객체를 하나씩 만들고 지우지 않는다.
  */
 @Composable
-fun MissionMap(
+internal fun MissionMap(
     waypoints: List<Waypoint>,
     vehicle: VehiclePosition?,
     onMapClick: (latitudeDeg: Double, longitudeDeg: Double) -> Unit,

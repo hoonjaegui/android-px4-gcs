@@ -2,12 +2,12 @@ package io.github.hoonjaegui.px4gcs.core.domain.drone
 
 import io.github.hoonjaegui.px4gcs.core.model.drone.CommandFailureReason
 import io.github.hoonjaegui.px4gcs.core.model.drone.CommandResult
+import io.github.hoonjaegui.px4gcs.core.model.drone.ConfigurableLinkLossAction
 import io.github.hoonjaegui.px4gcs.core.model.drone.DroneCommand
 import io.github.hoonjaegui.px4gcs.core.model.drone.LinkLossAction
 import io.github.hoonjaegui.px4gcs.core.testing.FakeDroneRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DroneCommandUseCasesTest {
@@ -29,19 +29,16 @@ class DroneCommandUseCasesTest {
     }
 
     @Test
-    fun `selectable link loss actions are written`() = runTest {
+    fun `configurable link loss actions are written as the matching vehicle action`() = runTest {
         val set = SetLinkLossActionUseCase(drone)
-        LinkLossAction.selectable.forEach { set(it) }
-        assertEquals(LinkLossAction.selectable.map { "setLinkLossAction($it)" }, drone.calls)
+        ConfigurableLinkLossAction.entries.forEach { set(it) }
+        assertEquals(listOf("DISABLED", "HOLD", "RETURN", "LAND").map { "setLinkLossAction($it)" }, drone.calls)
     }
 
     @Test
-    fun `dangerous link loss actions are refused before reaching the vehicle`() = runTest {
-        val set = SetLinkLossActionUseCase(drone)
-        listOf(LinkLossAction.TERMINATE, LinkLossAction.DISARM, LinkLossAction.UNKNOWN).forEach { action ->
-            val thrown = runCatching { set(action) }.exceptionOrNull()
-            assertTrue("$action", thrown is IllegalArgumentException)
-        }
-        assertTrue(drone.calls.isEmpty())
+    fun `dangerous link loss actions cannot be chosen from the GCS`() {
+        // TERMINATE(추락)·DISARM은 타입에 없어서 UseCase에 넘길 수 없다. 누가 항목을 추가하면 여기서 잡는다.
+        val configurable = ConfigurableLinkLossAction.entries.map { it.action }.toSet()
+        assertEquals(setOf(LinkLossAction.DISABLED, LinkLossAction.HOLD, LinkLossAction.RETURN, LinkLossAction.LAND), configurable)
     }
 }

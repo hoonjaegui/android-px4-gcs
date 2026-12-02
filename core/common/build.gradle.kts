@@ -4,5 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.core)
+    // 공개 타입(CoroutineScope, CoroutineDispatcher)이 coroutines 타입이라 쓰는 쪽에도 보여야 한다
+    api(libs.kotlinx.coroutines.core)
 }
